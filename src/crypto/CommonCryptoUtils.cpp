@@ -271,13 +271,16 @@ std::vector<uint8_t> encryptAesGcm(
       LOG(E, "ecdsa_sign - %d", ecdsa_sign);
       return std::vector<uint8_t>();
     }
-    std::vector<uint8_t> sigPoint(mbedtls_mpi_size(sigMpi1) + mbedtls_mpi_size(sigMpi2));
-    int ecp_write_1 = mbedtls_mpi_write_binary(sigMpi1, sigPoint.data(), mbedtls_mpi_size(sigMpi1));
+    // R and S are 32 bytes each on the wire. About 1 in 128 signatures has a leading zero
+    // byte in one of them, which mbedtls_mpi_size() leaves out, so the signature came out short.
+    constexpr size_t COORD_LEN = 32;
+    std::vector<uint8_t> sigPoint(2 * COORD_LEN);
+    int ecp_write_1 = mbedtls_mpi_write_binary(sigMpi1, sigPoint.data(), COORD_LEN);
     if(ecp_write_1 != 0){
       LOG(E, "ecp_write_1 - %d", ecp_write_1);
       return std::vector<uint8_t>();
     }
-    int ecp_write_2 = mbedtls_mpi_write_binary(sigMpi2, sigPoint.data() + mbedtls_mpi_size(sigMpi1), mbedtls_mpi_size(sigMpi2));
+    int ecp_write_2 = mbedtls_mpi_write_binary(sigMpi2, sigPoint.data() + COORD_LEN, COORD_LEN);
     if(ecp_write_2 != 0){
       LOG(E, "ecp_write_2 - %d", ecp_write_2);
       return std::vector<uint8_t>();

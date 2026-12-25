@@ -149,7 +149,8 @@ foreach(t IN ITEMS
         aliro_ble_advertising_test
         aliro_ble_security_test
         aliro_ble_flow_test
-        aliro_uwb_flow_test)
+        aliro_uwb_flow_test
+        sign_shared_info_test)
     add_executable(${t} ${t}.cpp)
     target_link_libraries(${t} PRIVATE aliro_test_harness Catch2::Catch2WithMain)
     add_test(NAME ${t} COMMAND ${t})
